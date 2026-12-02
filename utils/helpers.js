@@ -9,12 +9,14 @@ const execAsync = promisify(exec);
 // Variáveis globais de controle
 let cancelRequested = false;
 let activeBrowsers = [];
-// Controle de visualização do navegador (headless vs visível)
-// Default: false → headless (oculto). Alterado via POST /config
 let showBrowser = false;
+let silenciarLogTerminal = false;
 
 function setShowBrowser(v) { showBrowser = !!v; }
 function getShowBrowser() { return showBrowser; }
+
+function setSilenciarLogTerminal(v) { silenciarLogTerminal = !!v; }
+function getSilenciarLogTerminal() { return silenciarLogTerminal; }
 
 function setCancelRequested(value) {
   cancelRequested = value;
@@ -31,6 +33,7 @@ function checkCancel() {
 }
 
 function log(msg) {
+  if (silenciarLogTerminal) return;
   console.log(`[SERVER] ${new Date().toISOString()} - ${msg}`);
 }
 
@@ -61,7 +64,7 @@ async function clicarNoFrame(page, selector, porTexto = false, timeout = 8000) {
 async function abrirBrowser(PASTA_RAIZ) {
   const chromePath = path.join(PASTA_RAIZ, 'chrome-win', 'chrome.exe');
   const options = {
-    headless: !showBrowser,  // true = oculto, false = visível
+    headless: !showBrowser,
     args: [
       '--disable-blink-features=AutomationControlled',
       '--disable-dev-shm-usage',
@@ -74,7 +77,6 @@ async function abrirBrowser(PASTA_RAIZ) {
   if (fs.existsSync(chromePath)) {
     options.executablePath = chromePath;
   } else {
-    // fallback para o Chromium padrão do Playwright
     options.channel = 'chrome';
   }
   const browser = await chromium.launch(options);
@@ -97,7 +99,6 @@ async function fecharTodosBrowsers() {
   activeBrowsers = [];
 }
 
-// Função auxiliar para copiar recursivamente
 async function copiarPasta(src, dest) {
   if (!fs.existsSync(dest)) fs.mkdirSync(dest, { recursive: true });
   const entries = fs.readdirSync(src, { withFileTypes: true });
@@ -122,23 +123,19 @@ async function garantirChromium(PASTA_RAIZ) {
   console.log('[Chromium] Executável não encontrado. Baixando Chromium via Playwright...');
 
   try {
-    // Instala o Chromium no cache padrão do Playwright
     await execAsync('npx playwright install chromium', { cwd: PASTA_RAIZ });
 
-    // Localiza o diretório de cache do Playwright
     const home = process.env.USERPROFILE || process.env.HOME;
     const cacheDir = path.join(home, 'AppData', 'Local', 'ms-playwright');
     if (!fs.existsSync(cacheDir)) {
       throw new Error('Não foi possível localizar o cache do Playwright.');
     }
 
-    // Encontra a pasta do Chromium (ex: chromium-1234)
     const folders = fs.readdirSync(cacheDir).filter(f => f.startsWith('chromium-'));
     if (folders.length === 0) throw new Error('Pasta do Chromium não encontrada no cache.');
     const chromiumFolder = path.join(cacheDir, folders[0]);
     console.log(`[Chromium] Pasta encontrada: ${chromiumFolder}`);
 
-    // Procura o chrome.exe dentro da pasta (pode estar em subpastas como chrome-win/)
     let chromeExePath = null;
     function procurarArquivo(dir, nomeArquivo) {
       const files = fs.readdirSync(dir, { withFileTypes: true });
@@ -158,12 +155,10 @@ async function garantirChromium(PASTA_RAIZ) {
       throw new Error('Arquivo chrome.exe não encontrado dentro da pasta do Chromium.');
     }
 
-    // Cria a pasta chrome-win na raiz e copia todo o conteúdo da pasta pai do chrome.exe
     const srcChromeDir = path.dirname(chromeExePath);
     const destDir = path.join(PASTA_RAIZ, 'chrome-win');
     if (!fs.existsSync(destDir)) fs.mkdirSync(destDir, { recursive: true });
 
-    // Copia recursivamente a pasta chrome-win do cache para a raiz
     await copiarPasta(srcChromeDir, destDir);
 
     console.log('[Chromium] Copiado com sucesso para chrome-win/chrome.exe');
@@ -185,5 +180,7 @@ module.exports = {
   fecharTodosBrowsers,
   garantirChromium,
   setShowBrowser,
-  getShowBrowser
+  getShowBrowser,
+  setSilenciarLogTerminal,
+  getSilenciarLogTerminal
 };
