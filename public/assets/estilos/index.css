@@ -338,6 +338,7 @@ input[type="password"]::-ms-clear { display: none; }
 input[type="password"]::-webkit-credentials-auto-fill-button,
 input[type="password"]::-webkit-textfield-decoration-container { display: none !important; }
 
+/* ===== Botão de Configuração (engrenagem metálica, flat) ===== */
 .floating-btn-manual {
     position: fixed;
     bottom: 130px;
@@ -345,10 +346,10 @@ input[type="password"]::-webkit-textfield-decoration-container { display: none !
     width: 56px;
     height: 56px;
     border-radius: 50%;
-    background: #fbbf24;
-    border: 3px solid #f59e0b;
-    color: #000;
-    font-size: 24px;
+    background: #6b7280;        /* cinza-aço sólido */
+    border: 3px solid #d1d5db;  /* aro prateado */
+    color: #f9fafb;
+    font-size: 0;               /* esconde o texto; ::before renderiza o emoji */
     font-weight: bold;
     cursor: pointer;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
@@ -356,11 +357,31 @@ input[type="password"]::-webkit-textfield-decoration-container { display: none !
     align-items: center;
     justify-content: center;
     z-index: 1000;
-    transition: transform 0.2s;
     user-select: none;
+    transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.floating-btn-manual:hover { transform: scale(1.1); background: #fcd34d; }
+/* Engrenagem (estática) */
+.floating-btn-manual::before {
+    content: '⚙️';
+    font-size: 26px;
+    line-height: 1;
+    display: inline-block;
+}
+
+/* Hover: só escurece e cresce levemente */
+.floating-btn-manual:hover {
+    background: #4b5563;
+    transform: scale(1.08);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Click: "afunda" */
+.floating-btn-manual:active {
+    background: #374151;
+    transform: scale(0.94);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+}
 
 /* ============================================================
    ESTILOS ESPECÍFICOS DA FICHA CADASTRAL
@@ -970,6 +991,7 @@ h1, h2, h3, h4, h5, h6, label, .robo-nome, .modal-title, .subtitle {
     cursor: default;
 }
 
+/* ===== Botão Voltar ao Topo (teal, só aparece ao rolar) ===== */
 .floating-btn-top {
     position: fixed;
     bottom: 200px;
@@ -977,8 +999,8 @@ h1, h2, h3, h4, h5, h6, label, .robo-nome, .modal-title, .subtitle {
     width: 56px;
     height: 56px;
     border-radius: 50%;
-    background: #475569;
-    border: 3px solid white;
+    background: #0891b2;         /* teal — destaca do cinza (⚙️) e do azul (i) */
+    border: 3px solid #67e8f9;   /* aro mais claro */
     color: white;
     font-size: 24px;
     font-weight: bold;
@@ -988,11 +1010,57 @@ h1, h2, h3, h4, h5, h6, label, .robo-nome, .modal-title, .subtitle {
     align-items: center;
     justify-content: center;
     z-index: 1000;
-    transition: transform 0.2s;
     user-select: none;
+
+    /* Estado oculto por padrão */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease, background 0.15s ease;
 }
-.floating-btn-top:hover { transform: scale(1.1); background: #334155; }
+
+/* Estado visível (classe adicionada via JS quando scrollY > 300) */
+.floating-btn-top.visivel {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.floating-btn-top:hover {
+    background: #0e7490;
+    transform: scale(1.10) translateY(0);
+}
 
 /* mantém os existentes; ajusta o bottom do lápis e do i se necessário */
 .floating-btn-manual { bottom: 130px; }
 .floating-btn-info   { bottom: 60px;  }
+
+/* ===== Botão "Ver JSON" (laranja) ===== */
+.btn-json {
+    background: #FCCE9E !important;
+    color: #28224A !important;
+    border-color: #e8b378 !important;
+}
+.btn-json:hover:not(:disabled) {
+    background: #f5b87e !important;
+}
+.btn-json:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* ===== Botão "Gerar e Visualizar Documento" (verde) ===== */
+.btn-documento {
+    background: #CEF0D8 !important;
+    color: #144D18 !important;
+    border-color: #a8e0bd !important;
+}
+.btn-documento:hover:not(:disabled) {
+    background: #b3e6c4 !important;
+}
+.btn-documento:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}

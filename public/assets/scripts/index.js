@@ -146,13 +146,22 @@ function v(x) { return (x === null || x === undefined || x === '') ? '-----' : x
 // ===== CONFIGURAÇÃO: VISUALIZAÇÃO DO NAVEGADOR =====
 
 function enviarShowBrowser(valor) {
+    const ativo = !!valor;
     return fetch('/config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ showBrowser: !!valor })
-    }).catch(err => {
-        console.error('[config] Falha ao salvar showBrowser:', err);
-    });
+        body: JSON.stringify({ showBrowser: ativo })
+    })
+        .then(r => r.json())
+        .then(() => {
+            adicionarLog(
+                `[CONFIG] Visualização do navegador: ${ativo ? 'LIGADA (visível)' : 'DESLIGADA (headless)'}`,
+                ativo ? 'amarelo' : 'cinza'
+            );
+        })
+        .catch(err => {
+            console.error('[config] Falha ao salvar showBrowser:', err);
+        });
 }
 
 // ===== TOTAIS E ELEGIBILIDADE =====
@@ -249,14 +258,25 @@ function atualizarCardElegibilidade(result) {
                 <h3 style="margin: 0; color: ${cor}; font-size: 1.1rem;">
                     ${elegivel ? '🎯 Elegível' : '⚠️ Em análise'} — ${regra.nome}
                 </h3>
-                <button class="btn btn-primary" onclick="abrirVisualizador()" style="padding: 8px 16px; font-size: 0.9rem;">📄 Gerar e Visualizar Documento</button>
+                <button class="btn btn-documento" onclick="abrirVisualizador()" style="padding: 8px 16px; font-size: 0.9rem;">📄 Gerar e Visualizar Documento</button>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
                 <div>
                     <p style="margin: 4px 0; font-size: 0.95rem;"><strong>Idade:</strong> ${result.idade} anos</p>
                     <p style="margin: 4px 0; font-size: 0.95rem;"><strong>Tempo de Contribuição:</strong> ${result.tempoContribuicaoDias} dias (${result.tempoContribuicaoAMD.texto})</p>
                     ${result.tempoMagisterioDias > 0 ? `
-                    <p style="margin: 4px 0; font-size: 0.95rem;"><strong>Tempo Especial (Magistério):</strong> ${result.tempoMagisterioDias} dias (${result.tempoMagisterioAMD.texto})</p>
+                    <p style="margin: 4px 0; font-size: 0.95rem;">
+                        <strong>Tempo Especial (Magistério):</strong> 
+                        ${result.tempoMagisterioDias.toLocaleString('pt-BR')} dias (${result.tempoMagisterioAMD.texto})
+                    </p>
+                    ${result.diasGapMag > 0 ? `
+                        <p style="margin: 0 0 2px 0; font-size: 0.85rem;">
+                            ¹Lotações contabilizadas pelo SIGRHWeb: ${(result.tempoMagisterioDias - result.diasGapMag).toLocaleString('pt-BR')} dias
+                        </p>
+                        <p style="margin: 0 0 4px 0; font-size: 0.85rem;">
+                            ²Lotações não contabilizadas pelo SIGRHWeb: ${result.diasGapMag.toLocaleString('pt-BR')} dias
+                        </p>
+                    ` : ''}
                     ` : ''}
                     <p style="margin: 4px 0; font-size: 0.95rem; color: #2563eb;"><strong>Previsão de Elegibilidade:</strong> ${result.dataElegibilidade || '---'}</p>
                 </div>
@@ -428,8 +448,9 @@ function renderizarFicha() {
                 html += `<td class="col-fixa-esq-1"><input type="checkbox" class="linha-check-inc" data-tipo="averbado" data-idx="${originalIdx}" data-initial="1" checked ${unlocked}></td>`;
 
                 const cod = String(linha.codigo_averbacao || '').trim();
-                const codigosMagisterio = ['02', '10', '20', '52', '104'];
-                const isMagCode = codigosMagisterio.includes(cod);
+                const codNum = parseInt(cod, 10); // Converte "001", "01", "1" para o número 1
+                const codigosMagisterio = [1, 2, 5, 10, 17, 20, 27, 52, 55, 104, 106]; // novos códigos aqui (inclusão de averbacões de magistério)
+                const isMagCode = codigosMagisterio.includes(codNum);
 
                 let magChecked = '';
                 if (isProfessor && isMagCode) magChecked = 'checked';
@@ -659,8 +680,8 @@ function renderizarFicha() {
         ` : ''}
 
         <div class="ficha-acoes">
-            ${completo ? `<a href="/relatorios/servidor/${arquivoJson}" target="_blank" class="btn-acao">🗂️ Ver JSON</a>` : `<button class="btn-acao" disabled title="Disponível quando todos os robôs concluírem">🔒 JSON bloqueado</button>`}
-            <button type="button" class="btn-acao primary" onclick="abrirVisualizador()">📋 Abrir Documento</button>
+            ${completo ? `<a href="/relatorios/servidor/${arquivoJson}" target="_blank" class="btn-acao btn-json">🗂️ Ver JSON</a>` : `<button class="btn-acao btn-json" disabled title="Disponível quando todos os robôs concluírem">🔒 JSON bloqueado</button>`}
+            <button type="button" class="btn-acao btn-documento" onclick="abrirVisualizador()">📄 Gerar e Visualizar Documento</button>
         </div>
     `;
 
@@ -1457,3 +1478,34 @@ function pararDragConfig() {
     document.removeEventListener('mousemove', moverDragConfig);
     document.removeEventListener('mouseup', pararDragConfig);
 }
+
+
+// ============================================================================
+// BOTÃO VOLTAR AO TOPO — só aparece quando o usuário rolar a página
+// ============================================================================
+(function () {
+    const topBtn = document.getElementById('topBtn');
+    if (!topBtn) return;
+
+    const LIMITE_SCROLL = 300;   // px — ajuste se quiser aparecer antes/depois
+    let ticking = false;
+
+    function atualizarVisibilidadeTopBtn() {
+        if (window.scrollY > LIMITE_SCROLL) {
+            topBtn.classList.add('visivel');
+        } else {
+            topBtn.classList.remove('visivel');
+        }
+        ticking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+        if (!ticking) {
+            window.requestAnimationFrame(atualizarVisibilidadeTopBtn);
+            ticking = true;
+        }
+    }, { passive: true });
+
+    // Checa o estado inicial (caso a página carregue já rolada)
+    atualizarVisibilidadeTopBtn();
+})();
