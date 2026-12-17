@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Automação Tempo de Serviço</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/estilos/menu.css">
+</head>
+<body>
+
+  <!-- Header / Menu -->
+  <header class="navbar">
+    <div class="navbar-container">
+      <div class="logo">Automação Tempo de Serviço</div>
+      <nav class="nav-links">
+        <a href="#" onclick="abrirModalConfig(event)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Configurações
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero / Boas-vindas -->
+  <main class="main-content">
+    <section class="hero">
+      <h1>Boas-Vindas</h1>
+      <p>Utilize as opções abaixo para baixar os relatórios atualizados do SIGRH ou para calcular o tempo de serviço de um servidor específico.</p>
+    </section>
+
+    <!-- Cards de Ação -->
+    <div class="cards-container">
+
+      <a href="extracao.html" class="card">
+        <div class="card-image">
+          <img src="imagens/imagem-extracao.jpeg" alt="Extração de dados">
+        </div>
+        <div class="card-content">
+          <h2>Extração de dados</h2>
+          <p>Acesse o SIGRH para gerar e baixar os relatórios consolidados de todos os servidores.</p>
+        </div>
+      </a>
+
+      <a href="contagem.html" class="card">
+        <div class="card-image">
+          <img src="imagens/imagem-contagem.jpeg" alt="Contagem de tempo de serviço">
+        </div>
+        <div class="card-content">
+          <h2>Contagem de tempo de serviço</h2>
+          <p>Digite a matrícula para consultar o tempo de contribuição e verificar as regras de aposentadoria.</p>
+        </div>
+      </a>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="clippy-area">
+      <button type="button" class="clippy-btn" onclick="novoConselhoClippy()" title="Clique para ouvir outro conselho" aria-label="Pedir outro conselho ao Clippy">
+        <img id="clippy-img" src="imagens/clippy-01.gif" alt="Clippy" class="clippy-img">
+      </button>
+      <div class="clippy-bubble" aria-live="polite">
+        <div class="clippy-viewport" id="clippy-viewport">
+          <span id="frase-clippy">Carregando conselho...</span>
+        </div>
+      </div>
+    </div>
+    <a class="credito" href="https://bmfolio.web.app/" target="_blank" rel="noopener">Mantido por <span class="ano-atual">2026</span> Aruan Ribeiro</a>
+  </footer>
+
+  <!-- Modal de Configurações -->
+  <div class="modal-overlay" id="modalConfigOverlay" onclick="if(event.target===this) fecharModalConfig()">
+    <div class="modal-win" id="modalConfigBox" role="dialog" aria-modal="true" aria-labelledby="modalConfigTitleText">
+      <div class="modal-title" id="modalConfigTitle" onmousedown="iniciarDragConfig(event)">
+        <span id="modalConfigTitleText">Configurações do Sistema</span>
+        <div class="window-controls">
+          <button onclick="return false;" aria-label="Minimizar">─</button>
+          <button onclick="return false;" aria-label="Maximizar">□</button>
+          <button onclick="fecharModalConfig()" aria-label="Fechar">✕</button>
+        </div>
+      </div>
+      <div class="modal-content">
+        <div class="cfg-section">
+          <h3 class="cfg-title">Preferências</h3>
+          <p class="cfg-hint">As configurações de navegador e edição de dados estão disponíveis dentro de cada página de trabalho.</p>
+          <div class="cfg-placeholder">
+            Novas configurações globais serão adicionadas aqui.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Atualiza o ano do rodapé
+    document.querySelector('.ano-atual').textContent = new Date().getFullYear();
+
+    // ===== Clippy =====
+    const imagensClippy = [
+      'imagens/clippy-01.gif', 'imagens/clippy-03.gif', 'imagens/clippy-04.gif', 'imagens/clippy-06.gif',
+      'imagens/clippy-07.gif', 'imagens/clippy-08.gif', 'imagens/clippy-09.gif', 'imagens/clippy-10.gif',
+      'imagens/clippy-11.gif', 'imagens/clippy-12.gif', 'imagens/clippy-13.gif', 'imagens/clippy-14.gif',
+      'imagens/clippy-16.gif', 'imagens/clippy-17.gif'
+    ];
+
+    function trocarClippy() {
+      const img = document.getElementById('clippy-img');
+      img.src = imagensClippy[Math.floor(Math.random() * imagensClippy.length)];
+    }
+
+    // ----- Texto do balão: altura fixa; se o texto não couber, rola devagar em loop -----
+    const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const viewportClippy = document.getElementById('clippy-viewport');
+    const fraseSpan = document.getElementById('frase-clippy');
+    let animacaoFrase = null;
+
+    if (reduzirMovimento) viewportClippy.classList.add('sem-animacao');
+
+    function ajustarRolagemClippy() {
+      if (animacaoFrase) { animacaoFrase.cancel(); animacaoFrase = null; }
+      if (reduzirMovimento) return;
+
+      const excesso = fraseSpan.offsetHeight - viewportClippy.clientHeight;
+      if (excesso <= 1) return; // cabe inteiro: nada a rolar
+
+      const pausa = 2500;                              // ms parado no começo e no fim
+      const rolagem = Math.max(1500, excesso / 16 * 1000); // ~16px/s, bem suave
+      const volta = 900;                               // ms para voltar ao topo
+      const total = pausa + rolagem + pausa + volta;
+
+      animacaoFrase = fraseSpan.animate([
+        { transform: 'translateY(0)',               offset: 0,                              easing: 'linear' },
+        { transform: 'translateY(0)',               offset: pausa / total,                  easing: 'ease-in-out' },
+        { transform: `translateY(-${excesso}px)`,   offset: (pausa + rolagem) / total,      easing: 'linear' },
+        { transform: `translateY(-${excesso}px)`,   offset: (2 * pausa + rolagem) / total,  easing: 'ease-in-out' },
+        { transform: 'translateY(0)',               offset: 1 }
+      ], { duration: total, iterations: Infinity });
+    }
+
+    function definirFraseClippy(texto) {
+      fraseSpan.innerText = texto;
+      requestAnimationFrame(ajustarRolagemClippy);
+    }
+
+    // Recalcula se a largura do balão mudar (janela redimensionada, texto novo)
+    new ResizeObserver(ajustarRolagemClippy).observe(viewportClippy);
+
+    // Pausa a rolagem enquanto o mouse está sobre o balão (para ler com calma)
+    const balaoClippy = document.querySelector('.clippy-bubble');
+    balaoClippy.addEventListener('mouseenter', () => animacaoFrase && animacaoFrase.pause());
+    balaoClippy.addEventListener('mouseleave', () => animacaoFrase && animacaoFrase.play());
+
+    async function carregarFraseClippy() {
+      definirFraseClippy("Clippy diz: Pensando...");
+      try {
+        const res = await fetch('https://api.adviceslip.com/advice');
+        const data = await res.json();
+        const transRes = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(data.slip.advice)}&langpair=en|pt-BR`);
+        const transData = await transRes.json();
+        definirFraseClippy("Clippy diz: " + transData.responseData.translatedText);
+      } catch (e) {
+        definirFraseClippy("Clippy diz: Parece que você está trabalhando duro hoje!");
+      }
+    }
+
+    // Clique no Clippy: nova imagem + novo conselho
+    function novoConselhoClippy() {
+      trocarClippy();
+      carregarFraseClippy();
+    }
+
+    // Troca a imagem a cada 10 segundos e pré-carrega os GIFs
+    setInterval(trocarClippy, 10000);
+    imagensClippy.forEach(src => { const i = new Image(); i.src = src; });
+    carregarFraseClippy();
+
+    // Controle do Modal
+    let dragData = null;
+
+    function abrirModalConfig(e) {
+      if (e) e.preventDefault();
+      const box = document.getElementById('modalConfigBox');
+      if (box) box.style.transform = '';
+      document.getElementById('modalConfigOverlay').classList.add('active');
+      document.body.classList.add('modal-open');
+    }
+
+    function fecharModalConfig() {
+      document.getElementById('modalConfigOverlay').classList.remove('active');
+      document.body.classList.remove('modal-open');
+      dragData = null;
+    }
+
+    // Fecha com a tecla Esc
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') fecharModalConfig();
+    });
+
+    function iniciarDragConfig(e) {
+      if (e.target.closest('.window-controls') || e.target.tagName === 'BUTTON') return;
+      dragData = { startX: e.clientX, startY: e.clientY, box: document.getElementById('modalConfigBox') };
+      document.addEventListener('mousemove', moverDragConfig);
+      document.addEventListener('mouseup', pararDragConfig);
+      e.preventDefault();
+    }
+
+    function moverDragConfig(e) {
+      if (!dragData) return;
+      dragData.box.style.transform = `translate(${e.clientX - dragData.startX}px, ${e.clientY - dragData.startY}px)`;
+    }
+
+    function pararDragConfig() {
+      dragData = null;
+      document.removeEventListener('mousemove', moverDragConfig);
+      document.removeEventListener('mouseup', pararDragConfig);
+    }
+  </script>
+</body>
+</html>

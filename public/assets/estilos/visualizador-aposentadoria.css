@@ -1,0 +1,211 @@
+/* ===== CONFIGURAÇÃO DA FOLHA A4 ===== */
+@page {
+    size: A4;
+    margin: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #525659;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.page {
+    width: 210mm;
+    min-height: 297mm;
+    background: #fff;
+    margin: 20px 0;
+    padding: 12mm 15mm;
+    box-sizing: border-box;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    line-height: 1.4;
+    color: #334155;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+@media print {
+    body { background: #fff; }
+    .page {
+        margin: 0;
+        box-shadow: none;
+        width: 100%;
+        min-height: 100%;
+    }
+    .btn-imprimir { display: none; }
+    
+    /* Evita que blocos sejam cortados ao meio na transição de página */
+    .dados-servidor, .card-elegibilidade, .secao-legislacao, .secao-bloco, .texto-disclaimer {
+        page-break-inside: avoid;
+    }
+}
+
+/* ===== CABEÇALHO ===== */
+.header {
+    border-bottom: 2px solid #0a2472;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.header-title h1 {
+    margin: 0;
+    color: #0a2472;
+    font-size: 18px;
+    text-transform: uppercase;
+}
+
+.header-title p {
+    margin: 2px 0 0 0;
+    color: #64748b;
+    font-size: 16px; /* Alterado para 16px */
+}
+
+.header-badge {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 16px; /* Alterado para 16px */
+    color: #334155;
+    background: #f8fafc;
+}
+
+/* ===== DADOS DO SERVIDOR (CARD GRID) ===== */
+.dados-servidor {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    background: #fff;
+}
+
+.dados-linha {
+    display: grid;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.dados-linha:last-child { border-bottom: none; }
+
+.linha-1 { grid-template-columns: 1fr 130px; }
+.linha-2 { grid-template-columns: repeat(4, 1fr); }
+.linha-3 { grid-template-columns: 130px 1fr; }
+
+.dado-celula {
+    padding: 6px 12px;
+    border-right: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.dado-celula:last-child { border-right: none; }
+
+.dado-label {
+    display: block;
+    font-size: 11px;
+    color: #64748b;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.dado-valor {
+    display: block;
+    font-size: 13px;
+    color: #0f172a;
+    font-weight: 500;
+}
+
+/* ===== TEXTOS GERAIS E SEÇÕES ===== */
+hr {
+    border: 0;
+    border-top: 1px solid #f1f5f9;
+    margin: 10px 0;
+}
+
+.secao-bloco {
+    margin-bottom: 12px;
+}
+
+.secao-titulo {
+    font-size: 14px;
+    color: #0a2472;
+    margin: 0 0 6px 0;
+    padding-bottom: 2px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.secao-bloco p {
+    margin: 3px 0;
+    font-size: 13px;
+    color: #334155;
+}
+
+.secao-bloco p strong {
+    color: #0f172a;
+}
+
+.lista-item {
+    margin-bottom: 4px;
+    font-size: 13px;
+    color: #334155;
+    text-align: justify;
+}
+
+/* ===== LINHA VERTICAL ===== */
+.secao-legislacao {
+    border-left: 3px solid #0a2472;
+    background-color: #f8fafc;
+    padding: 8px 12px;
+    margin: 12px 0;
+    border-radius: 0 4px 4px 0;
+}
+
+.secao-legislacao p {
+    margin: 0;
+    font-size: 13px;
+    color: #334155;
+    text-align: justify;
+    line-height: 1.45;
+}
+
+/* ===== TEXTOS FINAIS (DISCLAIMER) ===== */
+.texto-disclaimer {
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.texto-disclaimer p {
+    margin: 5px 0;
+    font-size: 11px;
+    color: #64748b;
+    text-align: justify;
+    line-height: 1.45;
+}
+
+.btn-imprimir {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    padding: 10px 20px;
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    z-index: 1000;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+}

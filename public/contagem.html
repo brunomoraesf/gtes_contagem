@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contagem de tempo de Serviço</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Hanken+Grotesk:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="assets/estilos/contagem.css">
+</head>
+
+<body>
+
+  <!-- Header / Navbar -->
+  <header class="navbar">
+    <div class="navbar-container">
+      <a href="index.html" class="logo">Automação Tempo de Serviço</a>
+      <nav class="nav-links">
+        <a href="#" onclick="abrirModalConfig(event)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          Configurações
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="main-content">
+
+    <div class="busca-box">
+      <div class="busca-esquerda">
+        <label class="busca-label" for="pesquisa">Matrícula</label>
+        <div class="busca-controles">
+          <input type="text" id="pesquisa" placeholder="00000000" maxlength="8">
+          <button class="btn btn-primary" id="btnBuscar">
+            <span class="btn-icon">▶</span><span class="btn-text">Executar</span>
+          </button>
+          <button class="btn btn-secondary" id="btnLimpar">🗑️ Limpar</button>
+        </div>
+      </div>
+      <div class="busca-direita">
+        <button class="btn btn-intervencao" id="btnIntervencaoManual" onclick="abrirModalIntervencao()" disabled
+          style="position: relative;">
+          <span class="badge-intervencao" id="badgeIntervencao" style="display:none;" title="Existem dados de intervenção manual carregados afetando a contagem.">!</span>
+          Intervenção Manual
+        </button>
+        <button class="btn btn-documento" id="btnVisualizarTopo" onclick="abrirVisualizador()" disabled>
+          Visualizar Demonstrativo
+        </button>
+      </div>
+    </div>
+
+    <div class="form-dados" id="formDados">
+      <div class="placeholder">Digite uma matrícula para carregar a ficha de contagem.</div>
+    </div>
+
+  </main>
+
+  <footer>
+    <a class="credito" href="https://bmfolio.web.app/" target="_blank" rel="noopener">Mantido por <span
+        class="ano-atual">2026</span> Aruan Ribeiro</a>
+  </footer>
+
+  <!-- ================= MODAIS ================= -->
+
+  <!-- Modal de Erro / Aviso -->
+  <div class="modal-overlay" id="modalErro">
+    <div class="modal-win" style="width: 400px;">
+      <div class="modal-title">
+        <span id="modalTitulo">Aviso</span>
+        <div class="window-controls">
+          <button onclick="document.getElementById('modalErro').classList.remove('active')">✕</button>
+        </div>
+      </div>
+      <div class="modal-content" style="padding: 24px 20px;">
+        <p id="modalMensagem" style="margin-bottom: 20px; font-size: 1rem;"></p>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button class="btn btn-cancelar" id="modalBtnCancelar"
+            style="display:none; width: auto; padding: 8px 16px;">Cancelar</button>
+          <button class="btn btn-primary" id="modalBtnFechar" style="width: auto; padding: 8px 16px;">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Configurações -->
+  <div class="modal-overlay" id="modalConfigOverlay" onclick="if(event.target===this) fecharModalConfig()">
+    <div class="modal-win" id="modalConfigBox" role="dialog" aria-modal="true" aria-labelledby="modalConfigTitleText">
+      <div class="modal-title" id="modalConfigTitle" onmousedown="iniciarDragConfig(event)">
+        <span id="modalConfigTitleText">Configurações do Sistema</span>
+        <div class="window-controls">
+          <button onclick="return false;" aria-label="Minimizar">─</button>
+          <button onclick="return false;" aria-label="Maximizar">□</button>
+          <button onclick="fecharModalConfig()" aria-label="Fechar">✕</button>
+        </div>
+      </div>
+      <div class="modal-content" id="modalConfigContent">
+        <!-- Conteúdo injetado pelo contagem.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Principal de Intervenção Manual -->
+  <div class="modal-overlay" id="modalIntervencao">
+    <div class="modal-win modal-intervencao-win">
+      <div class="modal-title">
+        <span>Intervenção Manual</span>
+        <div class="window-controls">
+          <button onclick="cancelarIntervencao()" aria-label="Fechar">✕</button>
+        </div>
+      </div>
+
+      <div class="tabs-header">
+        <button class="tab-btn active" data-aba="lotacao" onclick="trocarAba('lotacao')">Inclusão de lotação</button>
+        <button class="tab-btn" data-aba="licenca" onclick="trocarAba('licenca')">Licenças Médicas</button>
+        <button class="tab-btn" data-aba="falta" onclick="trocarAba('falta')">Faltas</button>
+        <button class="tab-btn" disabled title="Disponível em breve">Outra mecânica (em breve)</button>
+      </div>
+
+      <div class="modal-content modal-intervencao-content">
+
+        <!-- ABA 1: INCLUSÃO DE LOTAÇÃO -->
+        <div class="aba-conteudo" id="aba-lotacao">
+
+          <div id="aviso-carreira-lotacao"
+            style="display:none; padding: 12px 16px; background: #fef3c7; border: 1px solid #fde68a; border-radius: 8px; color: #92400e; font-size: 0.9rem; margin-bottom: 12px;">
+            <strong>Atenção:</strong> Disponível apenas para carreira de magistério.
+          </div>
+
+          <div class="intervencao-resumo">
+            <div class="indicador especial">Tempo Especial: <strong id="tempo-especial">0</strong> dias</div>
+            <div class="indicador nao-especial">Tempo Não Especial: <strong id="tempo-nao-especial">0</strong> dias
+            </div>
+          </div>
+
+          <div class="tabela-intervencao-container">
+            <table class="tabela-intervencao">
+              <thead>
+                <tr>
+                  <th style="width: 50px; text-align:center;">Sel.</th>
+                  <th>Exercício</th>
+                  <th style="width: 100px;">Data Início</th>
+                  <th style="width: 100px;">Data Fim</th>
+                  <th style="width: 100px; text-align:right;">Tempo Total</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-intervencao">
+                <tr>
+                  <td colspan="5" style="text-align:center; padding: 20px; color: #64748b;">Nenhum dado inserido.</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="4" style="text-align:right; font-weight:bold;">Tempo total:</td>
+                  <td id="total-geral-intervencao" style="text-align:right; font-weight:bold;">0 dias</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="intervencao-footer">
+            <button class="btn btn-inserir" onclick="abrirModalInserirTexto()">Inserir Dados</button>
+            <button class="btn btn-limpar" onclick="limparIntervencao()">Limpar</button>
+            <button class="btn btn-cancelar" onclick="cancelarIntervencao()">Cancelar</button>
+            <button class="btn btn-aplicar" id="btnAplicarIntervencao" onclick="aplicarIntervencao()"
+              disabled>Aplicar</button>
+          </div>
+        </div>
+
+        <!-- ABA 2: LICENÇAS MÉDICAS -->
+        <div class="aba-conteudo" id="aba-licenca" style="display: none;">
+
+          <div id="aviso-carreira-licenca"
+            style="display:none; padding: 12px 16px; background: #fef3c7; border: 1px solid #fde68a; border-radius: 8px; color: #92400e; font-size: 0.9rem; margin-bottom: 12px;">
+            <strong>Atenção:</strong> Disponível apenas para carreira de magistério.
+          </div>
+
+          <div class="intervencao-resumo">
+            <div class="indicador">Tempo: <strong id="tempo-licenca">0</strong> dias</div>
+          </div>
+
+          <div class="tabela-intervencao-container">
+            <table class="tabela-intervencao">
+              <thead>
+                <tr>
+                  <th style="width: 50px; text-align:center;">Sel.</th>
+                  <th>Exercício</th>
+                  <th style="width: 100px;">Data Início</th>
+                  <th style="width: 100px;">Data Fim</th>
+                  <th style="width: 100px; text-align:right;">Tempo Total</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-licenca">
+                <tr>
+                  <td colspan="5" style="text-align:center; padding: 20px; color: #64748b;">Nenhum dado inserido.</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="4" style="text-align:right; font-weight:bold;">Tempo total:</td>
+                  <td id="total-geral-licenca" style="text-align:right; font-weight:bold;">0 dias</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="intervencao-footer">
+            <button class="btn btn-inserir" id="btnInserirLicenca" onclick="abrirModalInserirLicenca()">Inserir
+              Dados</button>
+            <button class="btn btn-limpar" onclick="limparLicenca()">Limpar</button>
+            <button class="btn btn-cancelar" onclick="cancelarLicenca()">Cancelar</button>
+            <button class="btn btn-aplicar" id="btnAplicarLicenca" onclick="aplicarLicenca()" disabled>Aplicar</button>
+          </div>
+        </div>
+
+        <!-- ABA 3: FALTAS -->
+        <div class="aba-conteudo" id="aba-falta" style="display: none;">
+
+          <div class="intervencao-resumo">
+            <div class="indicador">Faltas: <strong id="total-falta">0</strong> dias</div>
+          </div>
+
+          <div class="subabas-falta">
+            <button class="subaba-btn active" data-subaba="relatorio"
+              onclick="trocarSubAbaFalta('relatorio')">Relatório</button>
+            <button class="subaba-btn" data-subaba="manual" onclick="trocarSubAbaFalta('manual')">Manual</button>
+            <button class="subaba-btn" data-subaba="consolidado"
+              onclick="trocarSubAbaFalta('consolidado')">Consolidado</button>
+          </div>
+
+          <div class="falta-meio">
+
+            <!-- Sub-aba Relatório -->
+            <div class="subaba-conteudo" id="subaba-falta-relatorio">
+              <div class="tabela-intervencao-container">
+                <table class="tabela-intervencao">
+                  <thead>
+                    <tr>
+                      <th style="width: 40px; text-align: center;">Sel.</th>
+                      <th>Descrição</th>
+                      <th style="width: 120px;">Referência</th>
+                      <th style="width: 100px; text-align: right;">Faltas</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-falta-relatorio">
+                    <tr>
+                      <td colspan="4" style="text-align: center; padding: 20px; color: #64748b;">Não há dados.</td>
+                    </tr>
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td colspan="3" style="text-align: right; font-weight: bold;">Total de faltas:</td>
+                      <td id="total-falta-relatorio" style="text-align: right; font-weight: bold;">0 dias</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- Sub-aba Manual -->
+            <div class="subaba-conteudo" id="subaba-falta-manual" style="display: none;">
+              <div class="tabela-intervencao-container">
+                <table class="tabela-intervencao">
+                  <thead>
+                    <tr>
+                      <th style="width: 40px; text-align: center;">Sel.</th>
+                      <th>Descrição</th>
+                      <th style="width: 120px;">Referência</th>
+                      <th style="width: 100px; text-align: right;">Faltas</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-falta-manual">
+                    <tr>
+                      <td colspan="4" style="text-align: center; padding: 20px; color: #64748b;">Não foram incluídos
+                        dados.</td>
+                    </tr>
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td colspan="3" style="text-align: right; font-weight: bold;">Total de faltas:</td>
+                      <td id="total-falta-manual" style="text-align: right; font-weight: bold;">0 dias</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- Sub-aba Consolidado -->
+            <div class="subaba-conteudo" id="subaba-falta-consolidado" style="display: none;">
+              <div class="tabela-intervencao-container">
+                <table class="tabela-intervencao">
+                  <thead>
+                    <tr>
+                      <th>Descrição</th>
+                      <th style="width: 120px;">Referência</th>
+                      <th style="width: 100px; text-align: right;">Faltas</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-falta-consolidado">
+                    <tr>
+                      <td colspan="3" style="text-align: center; padding: 20px; color: #64748b;">Nenhuma falta marcada.
+                      </td>
+                    </tr>
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td colspan="2" style="text-align: right; font-weight: bold;">Total de faltas:</td>
+                      <td id="total-falta-consolidado" style="text-align: right; font-weight: bold;">0 dias</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="falta-total-geral">
+            <strong>Total Geral: <span id="total-falta-rel">0</span> + <span id="total-falta-man">0</span> = <span
+                id="total-falta-geral">0</span></strong>
+          </div>
+
+          <div class="intervencao-footer">
+            <button class="btn btn-inserir" onclick="abrirModalInserirFalta()">Inserir Dados</button>
+            <button class="btn btn-limpar" onclick="limparFalta()">Limpar</button>
+            <button class="btn btn-cancelar" onclick="cancelarFalta()">Cancelar</button>
+            <button class="btn btn-aplicar" id="btnAplicarFalta" onclick="aplicarFalta()" disabled>Aplicar</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Secundário: Inserir Texto (Lotação) -->
+  <div class="modal-overlay" id="modalInserirTexto">
+    <div class="modal-win" style="width: 600px;">
+      <div class="modal-title">
+        <span>Inserir Dados de Lotação</span>
+        <div class="window-controls">
+          <button onclick="cancelarInserirTexto()">✕</button>
+        </div>
+      </div>
+      <div class="modal-content" style="display: flex; flex-direction: column; gap: 16px; height: 100%;">
+
+        <div style="display: flex; align-items: flex-start; gap: 8px;">
+          <p style="font-size: 0.9rem; color: #475569; margin: 0; flex: 1;">
+            Cole abaixo o texto recebido. O sistema identificará os períodos automaticamente.
+          </p>
+          <button type="button" class="btn-help" onclick="abrirModalAjuda()" title="Como preencher?">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+          </button>
+        </div>
+
+        <textarea id="texto-intervencao" class="form-input"
+          style="flex: 1; min-height: 150px; resize: none; font-family: monospace;"
+          placeholder="Cole os dados aqui..."></textarea>
+
+        <div style="display:flex; justify-content:flex-end; gap: 10px; margin-top: auto;">
+          <button class="btn btn-limpar" style="width: auto;" onclick="limparTextoIntervencao()">Limpar</button>
+          <button class="btn btn-cancelar" style="width: auto;" onclick="cancelarInserirTexto()">Cancelar</button>
+          <button class="btn btn-primary" style="width: auto;" onclick="processarTextoIntervencao()">Prosseguir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Secundário: Inserir Texto (Licença Médica) -->
+  <div class="modal-overlay" id="modalInserirLicenca">
+    <div class="modal-win" style="width: 600px;">
+      <div class="modal-title">
+        <span>Inserir Dados de Licença Médica</span>
+        <div class="window-controls">
+          <button onclick="cancelarInserirLicenca()">✕</button>
+        </div>
+      </div>
+      <div class="modal-content" style="display: flex; flex-direction: column; gap: 16px; height: 100%;">
+
+        <div style="display: flex; align-items: flex-start; gap: 8px;">
+          <p style="font-size: 0.9rem; color: #475569; margin: 0; flex: 1;">
+            Cole abaixo o texto recebido. O sistema identificará os períodos automaticamente.
+          </p>
+          <button type="button" class="btn-help" onclick="abrirModalAjudaLicenca()" title="Como preencher?">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+          </button>
+        </div>
+
+        <textarea id="texto-licenca" class="form-input"
+          style="flex: 1; min-height: 150px; resize: none; font-family: monospace;"
+          placeholder="Cole os dados aqui..."></textarea>
+
+        <div style="display:flex; justify-content:flex-end; gap: 10px; margin-top: auto;">
+          <button class="btn btn-limpar" style="width: auto;" onclick="limparTextaLicenca()">Limpar</button>
+          <button class="btn btn-cancelar" style="width: auto;" onclick="cancelarInserirLicenca()">Cancelar</button>
+          <button class="btn btn-primary" style="width: auto;" onclick="processarTextaLicenca()">Prosseguir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Secundário: Inserir Texto (Faltas) -->
+  <div class="modal-overlay" id="modalInserirFalta">
+    <div class="modal-win" style="width: 600px;">
+      <div class="modal-title">
+        <span>Inserir Dados de Faltas</span>
+        <div class="window-controls">
+          <button onclick="cancelarInserirFalta()">✕</button>
+        </div>
+      </div>
+      <div class="modal-content" style="display: flex; flex-direction: column; gap: 16px; height: 100%;">
+        <div style="display: flex; align-items: flex-start; gap: 8px;">
+          <p style="font-size: 0.9rem; color: #475569; margin: 0; flex: 1;">
+            Cole abaixo o texto recebido. O sistema identificará as faltas automaticamente.
+          </p>
+          <button type="button" class="btn-help" onclick="abrirModalAjudaFalta()" title="Como preencher?">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+          </button>
+        </div>
+
+        <textarea id="texto-falta" class="form-input"
+          style="flex: 1; min-height: 150px; resize: none; font-family: monospace;"
+          placeholder="Cole os dados aqui..."></textarea>
+
+        <div style="display:flex; justify-content:flex-end; gap: 10px; margin-top: auto;">
+          <button class="btn btn-limpar" style="width: auto;" onclick="limparTextoFalta()">Limpar</button>
+          <button class="btn btn-cancelar" style="width: auto;" onclick="cancelarInserirFalta()">Cancelar</button>
+          <button class="btn btn-primary" style="width: auto;" onclick="processarTextoFalta()">Prosseguir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Ajuda (Faltas) -->
+  <div class="modal-overlay" id="modalAjudaFalta">
+    <div class="modal-win modal-ajuda-win">
+      <div class="modal-title">
+        <span>Como preencher</span>
+        <div class="window-controls">
+          <button onclick="fecharModalAjudaFalta()" aria-label="Fechar">✕</button>
+        </div>
+      </div>
+      <div class="modal-content ajuda-conteudo">
+        <h3>Formatos aceitos</h3>
+        <p>Você pode inserir informações de diferentes maneiras:</p>
+        <ul>
+          <li>copiando e colando tabelas de outros programas, como SEI, Excel e Word, ou;</li>
+          <li>digitando o conteúdo livremente.</li>
+        </ul>
+        <p>O sistema identificará e extrairá as informações automaticamente.</p>
+
+        <p>Digite uma linha para cada falta, no formato:</p>
+        <blockquote>descrição MM/AAAA quantidade_de_faltas</blockquote>
+
+        <p>Exemplo de formato sugerido:</p>
+        <blockquote>CADPES35 122026 17</blockquote>
+
+        <h4>1. Formato completo</h4>
+        <blockquote>CADPES45 01/2001 3 faltas</blockquote>
+        <blockquote>CADPES45 122026 17</blockquote>
+        <p>A palavra <strong>"falta"</strong> é opcional, mas usá-la ajuda na identificação do valor que deve ser
+          considerado falta.</p>
+
+        <h4>2. Formatos parciais</h4>
+        <p>Os campos não informados são preenchidos com "-----":</p>
+        <blockquote>01/2001 3 faltas</blockquote>
+        <blockquote>3 faltas</blockquote>
+
+        <h4>3. Referência (mês/ano)</h4>
+        <p>Aceita variações:</p>
+        <blockquote>01/2001 · 1/2001 · 01-2001 · 01.2001 · 012001 · 1/14</blockquote>
+
+        <p class="texto-atencao"><strong>Atenção:</strong> O padrão esperado é <strong>descrição [versão] MM/AAAA
+            quantidade_de_faltas</strong>. Sem a quantidade de faltas não é possível registrar a linha.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Ajuda (Lotação) -->
+  <div class="modal-overlay" id="modalAjuda">
+    <div class="modal-win modal-ajuda-win">
+      <div class="modal-title">
+        <span>Como preencher</span>
+        <div class="window-controls">
+          <button onclick="fecharModalAjuda()" aria-label="Fechar">✕</button>
+        </div>
+      </div>
+      <div class="modal-content ajuda-conteudo">
+
+        <h3>Formatos aceitos</h3>
+        <p>Você pode inserir informações de diferentes maneiras:</p>
+        <ul>
+          <li>copiando e colando tabelas de outros programas, como SEI, Excel e Word, ou;</li>
+          <li>digitando o conteúdo livremente.</li>
+        </ul>
+        <p>O sistema identificará e extrairá as informações automaticamente.</p>
+
+        <h4>1. Texto livre</h4>
+        <blockquote>Núcleo de RH 26/12/95 a 25/01/98</blockquote>
+
+        <h4>2. Datas soltas</h4>
+        <p>Você pode digitar o exercício e as datas de formas variadas:</p>
+        <blockquote>nucaf 17/01/26 01/12/26</blockquote>
+        <blockquote>
+          nucaf<br>
+          17/01/26 01/12/26
+        </blockquote>
+        <blockquote>
+          nucaf<br>
+          17/01/26<br>
+          01/12/26
+        </blockquote>
+
+        <h4>3. Tabelas</h4>
+        <p>Você também pode copiar e colar tabelas diretamente de outros programas.</p>
+
+        <table class="tabela-exemplo-ajuda">
+          <thead>
+            <tr>
+              <th>Lotação</th>
+              <th>Exercício</th>
+              <th>Período</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Samambaia</td>
+              <td>Núcleo de Recursos Humanos</td>
+              <td>26/12/95 a 25/01/98</td>
+            </tr>
+            <tr>
+              <td>Samambaia</td>
+              <td>Escola Classe 501</td>
+              <td>01/03/96 a 30/04/96</td>
+            </tr>
+            <tr>
+              <td>Samambaia</td>
+              <td>Escola Classe 410</td>
+              <td>26/01/98 até presente data</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="texto-atencao"><strong>Atenção:</strong> Para identificar corretamente as informações, o sistema
+          utiliza como padrão de busca o nome do exercício¹, que deve aparecer antes das datas ou na linha imediatamente
+          acima delas. Essa organização permite associar cada período ao respectivo exercício.</p>
+
+        <p class="texto-nota">¹ Exercício: local ou unidade onde o servidor exerce suas atividades.</p>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Ajuda (Licença Médica) -->
+  <div class="modal-overlay" id="modalAjudaLicenca">
+    <div class="modal-win modal-ajuda-win">
+      <div class="modal-title">
+        <span>Como preencher</span>
+        <div class="window-controls">
+          <button onclick="fecharModalAjudaLicenca()" aria-label="Fechar">✕</button>
+        </div>
+      </div>
+      <div class="modal-content ajuda-conteudo">
+
+        <h3>Formatos aceitos</h3>
+        <p>Você pode inserir informações de diferentes maneiras:</p>
+        <ul>
+          <li>copiando e colando tabelas de outros programas, como SEI, Excel e Word, ou;</li>
+          <li>digitando o conteúdo livremente.</li>
+        </ul>
+        <p>O sistema identificará e extrairá as informações automaticamente.</p>
+
+        <h4>1. Texto livre</h4>
+        <blockquote>Art. 134 L.C. 840/2011 02/06/2015 a 16/06/2015 15</blockquote>
+
+        <h4>2. Datas soltas</h4>
+        <p>Você pode digitar o exercício e as datas de formas variadas:</p>
+        <blockquote>Art. 134 17/01/26 01/12/26</blockquote>
+        <blockquote>
+          Art. 134<br>
+          17/01/26 01/12/26
+        </blockquote>
+        <blockquote>
+          Art. 134<br>
+          17/01/26<br>
+          01/12/26
+        </blockquote>
+
+        <h4>3. Tabelas</h4>
+        <p>Você também pode copiar e colar tabelas diretamente de outros programas.</p>
+
+        <table class="tabela-exemplo-ajuda">
+          <thead>
+            <tr>
+              <th>Exercício</th>
+              <th>Período</th>
+              <th>Dias</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="destaque-licenca">Art. 134 L.C. 840/2011</td>
+              <td>16/04/2018 a 18/04/2018</td>
+              <td>3</td>
+            </tr>
+            <tr>
+              <td class="destaque-licenca">Art. 134 L.C. 840/2011</td>
+              <td>27/08/2018 a 27/08/2018</td>
+              <td>1</td>
+            </tr>
+            <tr>
+              <td>Arts. 24, 102, 202 a 206 Lei 8.112/1990</td>
+              <td>05/08/2002 a 05/08/2002</td>
+              <td>1</td>
+            </tr>
+            <tr>
+              <td>Art. 274, § 5º, L.C. 840/2011 e Decreto nº 34.023/2012</td>
+              <td>04/09/2018 a 04/09/2018</td>
+              <td>1</td>
+            </tr>
+            <tr>
+              <td>Arts. 130, 273 e 274 L.C. 840/2011 e Decreto nº 34.023/2012</td>
+              <td>01/11/2021 a 03/11/2021</td>
+              <td>3</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>Apenas as licenças enquadradas no <span class="destaque-licenca">Art. 134</span> serão computadas no tempo
+          especial.</p>
+
+        <p class="texto-atencao"><strong>Atenção:</strong> Para identificar corretamente as informações, o sistema
+          utiliza como padrão de busca o nome do exercício¹, que deve aparecer antes das datas ou na linha imediatamente
+          acima delas. Essa organização permite associar cada período ao respectivo exercício.</p>
+
+        <p class="texto-nota">¹ Exercício: local ou unidade onde o servidor exerce suas atividades.</p>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="assets/scripts/afastamentos-db.js"></script>
+  <script src="assets/scripts/lotacoes-db.js"></script>
+  <script src="assets/scripts/unidades-administrativas-db.js"></script>
+  <script src="assets/scripts/calculadora.js"></script>
+  <script src="assets/scripts/contagem.js"></script>
+  <script src="assets/scripts/intervencao-manual.js"></script>
+  <script>
+    document.querySelector('.ano-atual').textContent = new Date().getFullYear();
+  </script>
+</body>
+
+</html>
