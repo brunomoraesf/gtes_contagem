@@ -544,7 +544,7 @@ function iniciarServidorHttp(porta) {
 }
 
 (async function iniciar() {
-  const PORT = 3030;
+  const PORT = 3060;
 
   try {
     console.log('🔍 Verificando Chromium...');

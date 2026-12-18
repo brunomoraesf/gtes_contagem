@@ -218,7 +218,7 @@ function atualizarCardElegibilidade(result) {
                     </p>
                     ${result.diasGapMag > 0 ? `
                         <p style="margin: 0 0 2px 0; font-size: 0.85rem;">
-                            ¹Lotações contabilizadas pelo SIGRHWeb: ${(result.tempoMagisterioDias + (result.diasLicencasDeduzidos || 0) - result.diasGapMag).toLocaleString('pt-BR')} dias
+                            ¹Lotações contabilizadas pelo SIGRHWeb: ${(result.tempoMagisterioDias + (result.diasLicencasDeduzidos || 0) + (result.diasFaltasDeduzidos || 0) - result.diasGapMag).toLocaleString('pt-BR')} dias
                         </p>
                         <p style="margin: 0 0 4px 0; font-size: 0.85rem; cursor: help;" title="${result.diasIntervencaoNaoEspecial > 0 ? `Cálculo: ${result.diasGapOriginal.toLocaleString('pt-BR')} dias - ${result.diasIntervencaoNaoEspecial.toLocaleString('pt-BR')} dias = ${result.diasGapMag.toLocaleString('pt-BR')} dias | (Lacuna - Não Especial = Especial)` : 'Total de dias entre a admissão e a primeira lotação registrada.'}">
                             ²Lotações não contabilizadas pelo SIGRHWeb: ${result.diasGapMag.toLocaleString('pt-BR')} dias
@@ -229,6 +229,11 @@ function atualizarCardElegibilidade(result) {
                             ³Licenças médicas (Art. 134) deduzidas: ${result.diasLicencasDeduzidos.toLocaleString('pt-BR')} dias
                         </p>
                     ` : ''}
+                    ` : ''}
+                    ${(result.diasFaltasDeduzidos || 0) > 0 ? `
+                        <p style="margin: 0 0 4px 0; font-size: 0.85rem; cursor: help;" title="Dias de faltas deduzidos do tempo de contribuição e do tempo especial (magistério).">
+                            ⁴Faltas deduzidas: ${result.diasFaltasDeduzidos.toLocaleString('pt-BR')} dias
+                        </p>
                     ` : ''}
                     <p style="margin: 4px 0; font-size: 0.95rem; color: #2563eb;"><strong>Previsão de Elegibilidade:</strong> ${result.dataElegibilidade || '---'}</p>
                 </div>

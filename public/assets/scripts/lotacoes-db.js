@@ -73,13 +73,13 @@ window.LOTACOES_KEYWORDS = {
         'GR.OLIVEIRAS', 'QUEBR.DOS', 'AGUILHADA-S.SEB',
 
         // Escolas e Colégios (variações e abreviações)
-        'ESCOLA', 'ESC.', 'ESC ', 'E.C ',
+        'ESCOLA', 'ESC.', 'ESC ', 'E.C ', 
         'COLEGIO', 'COL.', 'COL ',
         'POLIVALENTE', 'CIVICO-MILITAR', 'CIVICO MILITAR',
 
         // Centros de Ensino / Educação (variações com erros de digitação do banco)
         'CENTRO DE ENSINO', 'CENTRO EDUCACIONAL', 'CENTRO DE EDUCACAO',
-        'CENT ENS', 'CENTR ENS', 'CENT EDUC', 'CENT ED',
+        'CENT ENS', 'CENTR ENS', 'CENT EDUC', 'CENT ED', 'CENTRO EDUC.',
         'C. ENS', 'C. EDUC', 'C. ED.', 'C.E. FUND',
 
         // Educação Infantil e Creches

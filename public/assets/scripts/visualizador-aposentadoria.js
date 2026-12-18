@@ -55,6 +55,9 @@ function renderizar(dados) {
     const c = dados.calculos || {};
     const regra = c.regra || {};
 
+    const isProfessor = /PROFESSOR|MAGIST|MAGISTERIO|DOCENTE|PROF\./i.test(d.cargo || '')
+        || (Array.isArray(dados.lotacoes) && dados.lotacoes.some(l => /PROFESSOR|MAGIST|MAGISTERIO|DOCENTE|PROF\./i.test(l.cargo || '')));
+
     const nome = d.nome || 'XXXXXXXXXXXXXXXXXXXXXXX';
     const mat = d.matricula || 'XXXXXXX';
     const cpf = d.cpf ? String(d.cpf).replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4") : '-----';
@@ -264,7 +267,7 @@ function renderizar(dados) {
         
         <div class="texto-disclaimer">
             <p>Esta conta gen é uma simulação gerada preliminarmente para análise do tempo de serviço.</p>
-            <p>Esclarece-se que a aposentadoria especial de professor, prevista pelo art. 40, § 5º da CRFB/88, assevera que serão consideradas como efetivo magistério as funções exercidas por professores no desempenho de atividades educativas, quando exercidas em estabelecimento de educação básica, formada pela educação infantil, ensino fundamental e médio, em seus diversos níveis e modalidades, incluídas as exercidas por professores readaptados.</p>
+            ${isProfessor ? `<p>Esclarece-se que a aposentadoria especial de professor, prevista pelo art. 40, § 5º da CRFB/88, assevera que serão consideradas como efetivo magistério as funções exercidas por professores no desempenho de atividades educativas, quando exercidas em estabelecimento de educação básica, formada pela educação infantil, ensino fundamental e médio, em seus diversos níveis e modalidades, incluídas as exercidas por professores readaptados.</p>` : ''}
             <p>Todos os procedimentos e o fluxo para o trâmite de processo de aposentadoria e de abono de permanência estão descritos no Memorando Circular 33/2025 – SEE/SUGEP (177592617) – Processo nº 00080-00197098/2025-87.</p>
         </div>
     `;

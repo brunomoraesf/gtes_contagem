@@ -508,6 +508,23 @@ function calcularTempos(dadosFicha, checkboxes) {
     let tempoMagisterioDias = totalMagBruto - totalMagExc - diasExcSemDatasMag;
     if (tempoMagisterioDias < 0) tempoMagisterioDias = 0;
 
+    // 5.3 FALTAS - dedução no tempo de magistério e no tempo de contribuição
+    let diasFaltasDeduzidos = 0;
+    {
+        const todasFaltas = [
+            ...(dadosFicha.faltas_relatorio || []),
+            ...(dadosFicha.faltas_manuais || [])
+        ];
+        diasFaltasDeduzidos = todasFaltas.reduce((acc, item) => {
+            if (item.isErro) return acc;
+            if (item.selected === false) return acc;
+            return acc + (parseInt(item.faltas, 10) || 0);
+        }, 0);
+        if (diasFaltasDeduzidos > 0) {
+            tempoMagisterioDias = Math.max(0, tempoMagisterioDias - diasFaltasDeduzidos);
+        }
+    }
+
     // 6. CÁLCULO DO TEMPO DE CONTRIBUIÇÃO TOTAL
     let temposContrib = [];
     if (dataAdmissaoEfetiva) temposContrib.push({ inicio: dataAdmissaoEfetiva, fim: hoje });
@@ -523,6 +540,11 @@ function calcularTempos(dadosFicha, checkboxes) {
 
     let tempoContribuicaoDias = totalPositivo - totalDesconto + totalIntersecao - diasExcSemDatas;
     if (tempoContribuicaoDias < 0) tempoContribuicaoDias = 0;
+
+    // 6.1 FALTAS - dedução no tempo de contribuição
+    if (diasFaltasDeduzidos > 0) {
+        tempoContribuicaoDias = Math.max(0, tempoContribuicaoDias - diasFaltasDeduzidos);
+    }
 
     // 7. TEMPO DE CARREIRA E CARGO
     const tempoCargoDias = tempoServPubDias;
@@ -727,6 +749,7 @@ function calcularTempos(dadosFicha, checkboxes) {
         diasGapOriginal,
         diasIntervencaoNaoEspecial,
         diasLicencasDeduzidos,
+        diasFaltasDeduzidos,
         tempoCarreiraDias,
         tempoCargoDias,
         regra: regraFinal
