@@ -18,6 +18,11 @@ let dadosFaltaManualReferencia = [];
 let estadoFalta = 'limpo';
 let estadoPreEdicaoFalta = 'limpo';
 
+let dadosAjuste = [];
+let dadosAjusteReferencia = [];
+let estadoAjuste = 'limpo';
+let estadoPreEdicaoAjuste = 'limpo';
+
 // ===== FUNÇÃO AUXILIAR DE MODAL =====
 function mostrarAviso(titulo, mensagem, callbackOk, callbackCancelar) {
     const modal = document.getElementById('modalErro');
@@ -52,6 +57,10 @@ function mostrarAviso(titulo, mensagem, callbackOk, callbackCancelar) {
 
 // ===== ESTADO DAS ABAS =====
 function marcarEditado(aba) {
+    if (aba === 'ajuste' && estadoAjuste !== 'editado') {
+        estadoPreEdicaoAjuste = estadoAjuste;
+        estadoAjuste = 'editado';
+    }
     if (aba === 'lotacao') {
         if (estadoIntervencao !== 'editado') {
             estadoPreEdicaoIntervencao = estadoIntervencao;
@@ -76,7 +85,7 @@ function atualizarCorAba(aba) {
     const tab = document.querySelector(`[data-aba="${aba}"]`);
     if (!tab) return;
     tab.classList.remove('estado-editado', 'estado-aplicado');
-    let estado = aba === 'lotacao' ? estadoIntervencao : (aba === 'licenca' ? estadoLicenca : estadoFalta);
+    let estado = aba === 'ajuste' ? estadoAjuste : aba === 'lotacao' ? estadoIntervencao : (aba === 'licenca' ? estadoLicenca : estadoFalta);
     if (estado === 'editado') tab.classList.add('estado-editado');
     else if (estado === 'aplicado') tab.classList.add('estado-aplicado');
 }
@@ -86,6 +95,7 @@ function atualizarBotoesAplicarCancelar(aba) {
     if (aba === 'lotacao') { idAplicar = 'btnAplicarIntervencao'; idCancelar = 'btnCancelarLotacao'; estado = estadoIntervencao; }
     else if (aba === 'licenca') { idAplicar = 'btnAplicarLicenca'; idCancelar = 'btnCancelarLicenca'; estado = estadoLicenca; }
     else if (aba === 'falta') { idAplicar = 'btnAplicarFalta'; idCancelar = 'btnCancelarFalta'; estado = estadoFalta; }
+    else if (aba === 'ajuste') { idAplicar = 'btnAplicarAjuste'; idCancelar = 'btnCancelarAjuste'; estado = estadoAjuste; }
     else return;
     const btnAplicar = document.getElementById(idAplicar);
     const btnCancelar = document.getElementById(idCancelar);
@@ -101,6 +111,8 @@ function abrirModalAjudaLicenca() { document.getElementById('modalAjudaLicenca')
 function fecharModalAjudaLicenca() { document.getElementById('modalAjudaLicenca').classList.remove('active'); }
 function abrirModalAjudaFalta() { document.getElementById('modalAjudaFalta').classList.add('active'); }
 function fecharModalAjudaFalta() { document.getElementById('modalAjudaFalta').classList.remove('active'); }
+function abrirModalAjudaAjuste() { document.getElementById('modalAjudaAjuste').classList.add('active'); }
+function fecharModalAjudaAjuste() { document.getElementById('modalAjudaAjuste').classList.remove('active'); }
 
 // ===== CARREGAR DADOS DO JSON =====
 function carregarDadosDoJSON() {
@@ -120,7 +132,12 @@ function carregarDadosDoJSON() {
         dadosFaltaManual = Array.isArray(dadosFicha.faltas_manuais)
             ? JSON.parse(JSON.stringify(dadosFicha.faltas_manuais)) : [];
         dadosFaltaManualReferencia = JSON.parse(JSON.stringify(dadosFaltaManual));
+
+        dadosAjuste = Array.isArray(dadosFicha.ajustes_excepcionais)
+            ? JSON.parse(JSON.stringify(dadosFicha.ajustes_excepcionais)) : [];
+        dadosAjusteReferencia = JSON.parse(JSON.stringify(dadosAjuste));
     } else {
+        dadosAjuste = []; dadosAjusteReferencia = [];
         dadosIntervencao = []; dadosIntervencaoReferencia = [];
         dadosLicenca = []; dadosLicencaReferencia = [];
         dadosFaltaRelatorio = []; dadosFaltaRelatorioReferencia = [];
@@ -155,7 +172,9 @@ function atualizarBolinhaIntervencao() {
     const temFaltaRel = Array.isArray(f.faltas_relatorio) && f.faltas_relatorio.length > 0;
     const temFaltaMan = Array.isArray(f.faltas_manuais) && f.faltas_manuais.length > 0;
     const temFalta = temFaltaRel || temFaltaMan;
-    const temAlgum = temLotacao || temLicenca || temFalta;
+    const temAjuste = Array.isArray(f.ajustes_excepcionais) && f.ajustes_excepcionais.length > 0;
+    const temAlgum = temLotacao || temLicenca || temFalta || temAjuste;
+    setBadgeAba(document.querySelector('[data-aba="ajuste"]'), temAjuste, tooltip);
 
     if (badge) {
         badge.style.display = temAlgum ? 'flex' : 'none';
@@ -201,6 +220,10 @@ function trocarAba(aba) {
     const tabLic = document.querySelector('[data-aba="licenca"]');
     const tabFalta = document.querySelector('[data-aba="falta"]');
     const isProf = isProfessorCarreira();
+    const abaAju = document.getElementById('aba-ajuste');
+    const tabAju = document.querySelector('[data-aba="ajuste"]');
+    if (abaAju) abaAju.style.display = 'none';
+    if (tabAju) tabAju.classList.remove('active');
 
     if (abaLot) abaLot.style.display = 'none';
     if (abaLic) abaLic.style.display = 'none';
@@ -209,7 +232,11 @@ function trocarAba(aba) {
     if (tabLic) tabLic.classList.remove('active');
     if (tabFalta) tabFalta.classList.remove('active');
 
-    if (aba === 'licenca') {
+    if (aba === 'ajuste') {
+        abaAju.style.display = 'flex';
+        tabAju.classList.add('active');
+        atualizarTabelaAjuste();
+    } else if (aba === 'licenca') {
         abaLic.style.display = 'flex';
         tabLic.classList.add('active');
         const avisoLic = document.getElementById('aviso-carreira-licenca');
@@ -268,6 +295,9 @@ function abrirModalIntervencao() {
     estadoPreEdicaoIntervencao = 'limpo';
     estadoPreEdicaoLicenca = 'limpo';
     estadoPreEdicaoFalta = 'limpo';
+    estadoAjuste = 'limpo';
+    estadoPreEdicaoAjuste = 'limpo';
+    atualizarCorAba('ajuste');
     atualizarCorAba('lotacao');
     atualizarCorAba('licenca');
     atualizarCorAba('falta');
@@ -278,7 +308,8 @@ function abrirModalIntervencao() {
 function fecharModalIntervencao() {
     const temEditado = estadoIntervencao === 'editado'
         || estadoLicenca === 'editado'
-        || estadoFalta === 'editado';
+        || estadoFalta === 'editado'
+        || estadoAjuste === 'editado';
     if (temEditado) {
         mostrarAviso(
             'Fechar',
@@ -1187,5 +1218,142 @@ async function aplicarFalta() {
         mostrarAviso('Erro ao Salvar', err.message);
     } finally {
         btn.disabled = (estadoFalta !== 'editado');
+    }
+}
+
+// ===== AJUSTES EXCEPCIONAIS =====
+attachPasteHandler('texto-ajuste');
+
+function abrirModalInserirAjuste() {
+    const abrir = () => {
+        document.getElementById('texto-ajuste').value = '';
+        document.getElementById('modalInserirAjuste').classList.add('active');
+    };
+    if (dadosAjuste.length === 0) return abrir();
+    mostrarAviso('Inserir Novos Dados', 'Deseja realmente inserir novos dados? Todos os dados atuais serão perdidos.', abrir);
+}
+
+function fecharModalInserirAjuste() {
+    document.getElementById('modalInserirAjuste').classList.remove('active');
+}
+
+// Linha: descrição  N dias  incluir|subtrair  contribuição|especial|ambos
+function lerLinhaAjuste(linha) {
+    const simples = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const m = linha.trim().match(/^(.+?)[\s;]+(\d+)\s*dias?[\s;]+(\S+)[\s;]+(\S+)$/i);
+    const operacao = m && { incluir: 'incluir', inclusao: 'incluir', subtrair: 'subtrair', subtracao: 'subtrair' }[simples(m[3])];
+    const afeta = m && simples(m[4]);
+    const semMagisterio = !isProfessorCarreira();
+    const valido = operacao && ['contribuicao', 'especial', 'ambos'].includes(afeta) && parseInt(m[2], 10) > 0;
+    if (!valido) return { descricao: linha.trim(), isErro: true, selected: false };
+    if (afeta === 'especial' && semMagisterio) {
+        return { descricao: linha.trim(), isErro: true, selected: false, motivo: 'Tempo especial é só para carreira de magistério.' };
+    }
+    return { descricao: m[1].trim(), dias: parseInt(m[2], 10), operacao, afeta, selected: true };
+}
+
+function processarTextoAjuste() {
+    const linhas = document.getElementById('texto-ajuste').value.split('\n')
+        .filter(l => l.trim() && !/^\s*descri\S*\s+dias\s+opera/i.test(l));
+    if (linhas.length === 0) {
+        mostrarAviso('Aviso', 'O campo de texto está vazio. Informe os lançamentos antes de prosseguir.');
+        return;
+    }
+    dadosAjuste = linhas.map(lerLinhaAjuste);
+    marcarEditado('ajuste');
+    fecharModalInserirAjuste();
+    atualizarTabelaAjuste();
+}
+
+function atualizarTabelaAjuste() {
+    const tbody = document.getElementById('tbody-ajuste');
+    if (!tbody) return;
+    const escapar = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const nomes = { incluir: 'Incluir', subtrair: 'Subtrair', contribuicao: 'Contribuição', especial: 'Especial', ambos: 'Ambos' };
+    const disabled = (window.configUnlocked && window.configUnlocked.intervencao) ? '' : 'disabled';
+
+    tbody.innerHTML = dadosAjuste.length === 0
+        ? '<tr><td colspan="5" style="text-align:center; padding: 20px; color: #64748b;">Nenhum dado inserido.</td></tr>'
+        : dadosAjuste.map((a, i) => a.isErro
+            ? `<tr style="background:#fce4e4; color:#c0392b;" title="${a.motivo || 'Linha não reconhecida.'}"><td style="text-align:center;">—</td><td colspan="4">${escapar(a.descricao)} <strong>(Erro)</strong></td></tr>`
+            : `<tr${a.afeta === 'ambos' && !isProfessorCarreira() ? ' title="Conta só na contribuição (não é carreira de magistério)."' : ''}><td style="text-align:center;"><input type="checkbox" class="check-ajuste" data-idx="${i}" ${a.selected !== false ? 'checked' : ''} ${disabled}></td>
+                <td>${escapar(a.descricao)}</td><td style="text-align:right;">${a.dias} dias</td>
+                <td>${nomes[a.operacao]}</td><td>${nomes[a.afeta]}</td></tr>`).join('');
+
+    tbody.querySelectorAll('.check-ajuste').forEach(chk => chk.addEventListener('change', e => {
+        dadosAjuste[e.target.dataset.idx].selected = e.target.checked;
+        marcarEditado('ajuste');
+        atualizarTabelaAjuste();
+    }));
+
+    const saldo = destino => dadosAjuste.reduce((t, a) =>
+        (a.isErro || a.selected === false || (a.afeta !== destino && a.afeta !== 'ambos'))
+            ? t : t + (a.operacao === 'subtrair' ? -a.dias : a.dias), 0);
+    const texto = n => n === 0 ? 'sem saldo' : `${n > 0 ? 'inclusão' : 'subtração'} de ${Math.abs(n)} dias`;
+    document.getElementById('saldo-ajuste-contrib').textContent = texto(saldo('contribuicao'));
+    document.getElementById('saldo-ajuste-especial').textContent = texto(isProfessorCarreira() ? saldo('especial') : 0);
+
+    atualizarBotoesAplicarCancelar('ajuste');
+}
+
+function limparAjuste() {
+    if (dadosAjuste.length === 0) {
+        mostrarAviso('Aviso', 'Não há dados na tabela para limpar.');
+        return;
+    }
+    mostrarAviso('Limpar', 'Deseja realmente limpar? Todos os dados inseridos serão perdidos.', () => {
+        dadosAjuste = [];
+        marcarEditado('ajuste');
+        atualizarTabelaAjuste();
+    });
+}
+
+function cancelarAjuste() {
+    if (estadoAjuste !== 'editado') return;
+    mostrarAviso('Cancelar', 'Deseja realmente cancelar? Os dados não aplicados serão perdidos.', () => {
+        dadosAjuste = JSON.parse(JSON.stringify(dadosAjusteReferencia));
+        estadoAjuste = estadoPreEdicaoAjuste;
+        atualizarTabelaAjuste();
+        atualizarCorAba('ajuste');
+    });
+}
+
+async function aplicarAjuste() {
+    if (estadoAjuste !== 'editado') return;
+    if (dadosAjuste.some(a => a.isErro)) {
+        mostrarAviso('Erro na Tabela', 'Existem linhas não reconhecidas (fundo vermelho). Corrija o texto antes de aplicar.');
+        return;
+    }
+    const matricula = document.getElementById('pesquisa').value.trim();
+    if (!matricula) {
+        mostrarAviso('Erro', 'Não foi possível identificar a matrícula atual.');
+        return;
+    }
+    const btn = document.getElementById('btnAplicarAjuste');
+    btn.disabled = true;
+    try {
+        await comAmpulheta(async () => {
+            const resp = await fetch('/api/salvar-intervencao', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ matricula, intervencoes: dadosAjuste, tipo: 'ajuste_excepcional' })
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.erro || 'Erro ao salvar no servidor.');
+            return data;
+        }, 3000);
+
+        dadosFicha.ajustes_excepcionais = JSON.parse(JSON.stringify(dadosAjuste));
+        dadosAjusteReferencia = JSON.parse(JSON.stringify(dadosAjuste));
+        estadoAjuste = 'aplicado';
+        estadoPreEdicaoAjuste = 'aplicado';
+        atualizarCorAba('ajuste');
+        atualizarTabelaAjuste();
+        atualizarBolinhaIntervencao();
+        if (typeof recalcularTotais === 'function') recalcularTotais();
+    } catch (err) {
+        mostrarAviso('Erro ao Salvar', err.message);
+    } finally {
+        btn.disabled = (estadoAjuste !== 'editado');
     }
 }

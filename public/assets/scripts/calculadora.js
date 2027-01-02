@@ -583,6 +583,18 @@ function calcularTempos(dadosFicha, checkboxes) {
         tempoContribuicaoDias = Math.max(0, tempoContribuicaoDias - diasFaltasDeduzidos);
     }
 
+    // 6.2 AJUSTES EXCEPCIONAIS - saldo lançado manualmente (não altera serviço público, carreira e cargo)
+    const saldoAjuste = destino => (dadosFicha.ajustes_excepcionais || []).reduce((total, a) => {
+        if (a.isErro || a.selected === false) return total;
+        if (a.afeta !== destino && a.afeta !== 'ambos') return total;
+        const dias = parseInt(a.dias, 10) || 0;
+        return total + (a.operacao === 'subtrair' ? -dias : dias);
+    }, 0);
+    const saldoAjusteContrib = saldoAjuste('contribuicao');
+    const saldoAjusteMag = isProfessor ? saldoAjuste('especial') : 0;
+    tempoContribuicaoDias = Math.max(0, tempoContribuicaoDias + saldoAjusteContrib);
+    tempoMagisterioDias = Math.max(0, tempoMagisterioDias + saldoAjusteMag);
+
     // 7. TEMPO DE CARREIRA E CARGO
     const tempoCargoDias = tempoServPubDias;
     const tempoCarreiraDias = tempoServPubDias;
@@ -795,6 +807,8 @@ function calcularTempos(dadosFicha, checkboxes) {
         diasIntervencaoNaoEspecial,
         diasLicencasDeduzidos,
         diasFaltasDeduzidos,
+        saldoAjusteContrib,
+        saldoAjusteMag,
         tempoCarreiraDias,
         tempoCargoDias,
         regra: regraFinal

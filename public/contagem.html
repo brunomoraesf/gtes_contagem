@@ -124,7 +124,7 @@
         <button class="tab-btn active" data-aba="lotacao" onclick="trocarAba('lotacao')">Inclusão de lotação</button>
         <button class="tab-btn" data-aba="licenca" onclick="trocarAba('licenca')">Licenças Médicas</button>
         <button class="tab-btn" data-aba="falta" onclick="trocarAba('falta')">Faltas</button>
-        <button class="tab-btn" disabled title="Disponível em breve">Outra mecânica (em breve)</button>
+        <button class="tab-btn" data-aba="ajuste" onclick="trocarAba('ajuste')">Ajustes Excepcionais</button>
       </div>
 
       <div class="modal-content modal-intervencao-content">
@@ -226,6 +226,35 @@
         </div>
 
         <!-- ABA 3: FALTAS -->
+        <!-- AJUSTES EXCEPCIONAIS -->
+        <div class="aba-conteudo" id="aba-ajuste" style="display: none;">
+          <div class="intervencao-resumo">
+            <div class="indicador">Contribuição: <strong id="saldo-ajuste-contrib">sem saldo</strong></div>
+            <div class="indicador">Especial: <strong id="saldo-ajuste-especial">sem saldo</strong></div>
+          </div>
+          <div class="tabela-intervencao-container">
+            <table class="tabela-intervencao">
+              <thead>
+                <tr>
+                  <th style="width: 50px; text-align:center;">Sel.</th>
+                  <th>Descrição</th>
+                  <th style="width: 100px; text-align:right;">Dias</th>
+                  <th style="width: 100px;">Operação</th>
+                  <th style="width: 120px;">Afeta</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-ajuste"></tbody>
+            </table>
+          </div>
+          <div class="intervencao-footer">
+            <button class="btn btn-inserir" onclick="abrirModalInserirAjuste()">Inserir Dados</button>
+            <button class="btn btn-limpar" onclick="limparAjuste()">Limpar</button>
+            <button class="btn btn-cancelar" id="btnCancelarAjuste" onclick="cancelarAjuste()" disabled>Cancelar</button>
+            <button class="btn btn-aplicar" id="btnAplicarAjuste" onclick="aplicarAjuste()" disabled>Aplicar</button>
+            <button class="btn btn-fechar" onclick="fecharModalIntervencao()">Fechar</button>
+          </div>
+        </div>
+
         <div class="aba-conteudo" id="aba-falta" style="display: none;">
 
           <div class="intervencao-resumo">
@@ -421,6 +450,41 @@
   </div>
 
   <!-- Modal Secundário: Inserir Texto (Faltas) -->
+  <!-- Modal Secundário: Inserir Texto (Ajustes Excepcionais) -->
+  <div class="modal-overlay" id="modalInserirAjuste">
+    <div class="modal-win" style="width: 600px;">
+      <div class="modal-title">
+        <span>Inserir Ajustes Excepcionais</span>
+        <div class="window-controls">
+          <button onclick="fecharModalInserirAjuste()">✕</button>
+        </div>
+      </div>
+      <div class="modal-content" style="display: flex; flex-direction: column; gap: 16px; height: 100%;">
+        <div style="display: flex; align-items: flex-start; gap: 8px;">
+          <p style="font-size: 0.9rem; color: #475569; margin: 0; flex: 1;">
+            Cole ou digite os lançamentos, um por linha.
+          </p>
+          <button type="button" class="btn-help" onclick="abrirModalAjudaAjuste()" title="Como preencher?">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+          </button>
+        </div>
+        <textarea id="texto-ajuste" class="form-input"
+          style="flex: 1; min-height: 150px; resize: none; font-family: monospace;"
+          placeholder="Cole ou digite os lançamentos..."></textarea>
+        <div style="display:flex; justify-content:flex-end; gap: 10px; margin-top: auto;">
+          <button class="btn btn-limpar" style="width: auto;" onclick="document.getElementById('texto-ajuste').value=''">Limpar</button>
+          <button class="btn btn-cancelar" style="width: auto;" onclick="fecharModalInserirAjuste()">Cancelar</button>
+          <button class="btn btn-primary" style="width: auto;" onclick="processarTextoAjuste()">Prosseguir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="modalInserirFalta">
     <div class="modal-win" style="width: 600px;">
       <div class="modal-title">
@@ -453,6 +517,57 @@
           <button class="btn btn-cancelar" style="width: auto;" onclick="cancelarInserirFalta()">Cancelar</button>
           <button class="btn btn-primary" style="width: auto;" onclick="processarTextoFalta()">Prosseguir</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Ajuda (Ajustes Excepcionais) -->
+  <div class="modal-overlay" id="modalAjudaAjuste">
+    <div class="modal-win modal-ajuda-win">
+      <div class="modal-title">
+        <span>Como preencher</span>
+        <div class="window-controls">
+          <button onclick="fecharModalAjudaAjuste()" aria-label="Fechar">✕</button>
+        </div>
+      </div>
+      <div class="modal-content ajuda-conteudo">
+        <h3>Formatos aceitos</h3>
+        <p>Você pode inserir informações de diferentes maneiras:</p>
+        <ul>
+          <li>copiando e colando ou digitando o conteúdo livremente.</li>
+        </ul>
+        <p>O sistema identificará e extrairá as informações automaticamente.</p>
+
+        <p>Digite uma linha para cada ajuste, no formato:</p>
+        <blockquote>descrição quantidade dias operação destino</blockquote>
+
+        <p>Exemplos de formatos sugeridos:</p>
+        <blockquote>Decisão judicial 37 dias Incluir Contribuição</blockquote>
+
+        <h4>1. Formato completo</h4>
+        <blockquote>Processo 080.0012457/123-24 17 dias Subtrair Especial</blockquote>
+        <blockquote>Decisão Judicial 17 dias Subtrair Ambos</blockquote>
+        <p>A palavra <strong>"dias"</strong> é obrigatória, logo após a quantidade.</p>
+
+        <h4>2. Campos</h4>
+        <ul>
+          <li><strong>Descrição:</strong> texto livre, para identificar o lançamento.</li>
+          <li><strong>Quantidade:</strong> número inteiro maior que zero.</li>
+          <li><strong>Operação:</strong> Incluir ou Subtrair (também Inclusão ou Subtração).</li>
+          <li><strong>Destino:</strong> Contribuição, Especial ou Ambos:
+            <ul>
+              <li>"Ambos" afeta o tempo de contribuição e o tempo especial;</li>
+              <li>"Contribuição" só para o tempo de contribuição;</li>
+              <li>"Especial" só para o tempo especial (apenas carreira de magistério).</li>
+            </ul>
+          </li>
+        </ul>
+
+        <h4>3. Escrita</h4>
+        <p>Maiúsculas e acentos não fazem diferença: ambos, AMBOS, contribuicao, contribuição.</p>
+
+        <p class="texto-atencao"><strong>Atenção:</strong> os quatro campos são obrigatórios. Linha incompleta fica em
+          vermelho e impede o Aplicar.</p>
       </div>
     </div>
   </div>

@@ -406,7 +406,9 @@ app.post('/api/salvar-intervencao', (req, res) => {
   try {
     const json = JSON.parse(fs.readFileSync(caminho, 'utf8'));
 
-    if (tipo === 'licenca_medica') {
+    if (tipo === 'ajuste_excepcional') {
+      json.ajustes_excepcionais = intervencoes;
+    } else if (tipo === 'licenca_medica') {
       json.licencas_medicas_manuais = intervencoes;
     } else if (tipo === 'falta_manual') {
       json.faltas_manuais = intervencoes;

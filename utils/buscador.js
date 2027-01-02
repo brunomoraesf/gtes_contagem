@@ -159,6 +159,9 @@ async function gerarJSONMatricula(pastaRelatorios, matricula) {
                 if (jsonAntigo.licencas_medicas_manuais) {
                     jsonFinal.licencas_medicas_manuais = jsonAntigo.licencas_medicas_manuais;
                 }
+                if (jsonAntigo.ajustes_excepcionais) {
+                    jsonFinal.ajustes_excepcionais = jsonAntigo.ajustes_excepcionais;
+                }
                 if (jsonAntigo.faltas_manuais) {
                     jsonFinal.faltas_manuais = jsonAntigo.faltas_manuais;
                 }

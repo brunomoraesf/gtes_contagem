@@ -256,6 +256,12 @@ function montarLinhasRodape(result) {
             result.sobreposicoes.map(s => `${s.chave}: ${data(s.inicio)} a ${data(s.fim)} (${fmt(s.dias)} dias)`).join('&#10;'));
     }
 
+    const ajuste = (saldo, destino) => add(Math.abs(saldo || 0),
+        `Ajustes Excepcionais, ${saldo > 0 ? 'inclusão' : 'subtração'} ${destino}`,
+        'Saldo dos lançamentos manuais da guia Ajustes Excepcionais.');
+    ajuste(result.saldoAjusteContrib, 'na contribuição');
+    ajuste(result.saldoAjusteMag, 'no especial');
+
     return linhas.map((l, i) => `
         <p style="margin: 0 0 4px 0; font-size: 0.85rem;${l.dica ? ' cursor: help;' : ''}"${l.dica ? ` title="${l.dica}"` : ''}>
             ${sup(i + 1)}${l.texto}
@@ -512,7 +518,7 @@ function renderizarConfig() {
             const unlocked = configUnlocked[g];
             let selector;
             if (g === 'inc') selector = '.linha-check-inc';
-            else if (g === 'intervencao') selector = '.check-intervencao, .check-licenca, .check-falta-relatorio, .check-falta-manual';
+            else if (g === 'intervencao') selector = '.check-intervencao, .check-licenca, .check-falta-relatorio, .check-falta-manual, .check-ajuste';
             else selector = `.linha-check[data-grupo="${g}"]`;
             document.querySelectorAll(selector).forEach(el => { el.disabled = !unlocked; });
         });
@@ -524,7 +530,7 @@ function renderizarConfig() {
     document.getElementById('btnResetarConfig').addEventListener('click', () => {
         try { localStorage.setItem('ampulheta_mascote', 'false'); } catch (_) { }
         Object.keys(configUnlocked).forEach(k => configUnlocked[k] = false);
-        document.querySelectorAll('.linha-check, .linha-check-inc, .check-intervencao, .check-licenca, .check-falta-relatorio, .check-falta-manual').forEach(ch => ch.disabled = true);
+        document.querySelectorAll('.linha-check, .linha-check-inc, .check-intervencao, .check-licenca, .check-falta-relatorio, .check-falta-manual, .check-ajuste').forEach(ch => ch.disabled = true);
         renderizarConfig();
     });
 }
